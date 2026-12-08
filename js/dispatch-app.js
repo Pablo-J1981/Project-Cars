@@ -8,8 +8,8 @@
  *   (추첨된 운전수가 취소하면 기록을 정리하고, 다시 정원이 차거나 시작 시각이 되면 재추첨)
  * - 주의: 이름 기반 식별이므로 보안 인증이 아닌 편의 기능입니다.
  */
-const SUPABASE_URL = 'https://YOUR-PROJECT-ID.supabase.co';
-const SUPABASE_ANON_KEY = 'YOUR-ANON-PUBLIC-KEY';
+const SUPABASE_URL = 'https://dvvoylvbyraolmipvqhx.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR2dm95bHZieXJhb2xtaXB2cWh4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MzM3NzQsImV4cCI6MjExMjMwOTc3NH0.HgatAoDZKxWgxVXC5wgDT4Zye7eKb-J7_q8xJ1gzRzw';
 
 (function () {
   'use strict';
