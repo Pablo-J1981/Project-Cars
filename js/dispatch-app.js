@@ -12,8 +12,8 @@
   'use strict';
 
   // ★ Supabase 설정: Project Settings > API 에서 복사해 붙여넣으세요
-  const SUPABASE_URL = 'https://YOUR-PROJECT-ID.supabase.co';
-  const SUPABASE_ANON_KEY = 'YOUR-ANON-PUBLIC-KEY';
+  const SUPABASE_URL = 'https://dvvoylvbyraolmipvqhx.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR2dm95bHZieXJhb2xtaXB2cWh4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MzM3NzQsImV4cCI6MjExMjMwOTc3NH0.HgatAoDZKxWgxVXC5wgDT4Zye7eKb-J7_q8xJ1gzRzw';
 
   const TABLE = 'dispatch_bookings';
   const OPEN_MIN = 6 * 60 + 30;      // 06:30 예약 오픈
