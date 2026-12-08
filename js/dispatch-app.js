@@ -8,11 +8,12 @@
  *   (추첨된 운전수가 취소하면 기록을 정리하고, 다시 정원이 차거나 시작 시각이 되면 재추첨)
  * - 주의: 이름 기반 식별이므로 보안 인증이 아닌 편의 기능입니다.
  */
-const SUPABASE_URL = 'https://dvvoylvbyraolmipvqhx.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR2dm95bHZieXJhb2xtaXB2cWh4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MzM3NzQsImV4cCI6MjExMjMwOTc3NH0.HgatAoDZKxWgxVXC5wgDT4Zye7eKb-J7_q8xJ1gzRzw';
-
 (function () {
   'use strict';
+
+  // ★ Supabase 설정: Project Settings > API 에서 복사해 붙여넣으세요
+  const SUPABASE_URL = 'https://YOUR-PROJECT-ID.supabase.co';
+  const SUPABASE_ANON_KEY = 'YOUR-ANON-PUBLIC-KEY';
 
   const TABLE = 'dispatch_bookings';
   const OPEN_MIN = 6 * 60 + 30;      // 06:30 예약 오픈
@@ -179,60 +180,61 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
     return `${vehicle.windowStart} 또는 정원 마감 시 운전수 무작위 추첨`;
   }
 
-  /* ---------- API 호출 ---------- */
-  async function fetchAllRows(table) {
+  /* ---------- API 호출 (Supabase) ---------- */
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  /** 조회 시작 날짜: 보고 있는 날짜와 오늘 중 빠른 날짜부터 (요청량 절약) */
+  function fromDate() {
+    return state.date && state.date < state.today ? state.date : state.today;
+  }
+
+  async function fetchRows(table) {
     const all = [];
-    let page = 1;
-    const limit = 500;
-    // 전체 페이지를 모두 읽어 날짜별 필터링에 사용
-    while (true) {
-      const res = await fetch(`tables/${table}?page=${page}&limit=${limit}`, { cache: 'no-store' });
-      if (!res.ok) throw new Error(`조회 실패 (${res.status})`);
-      const json = await res.json();
-      all.push(...json.data);
-      if (json.data.length === 0 || all.length >= json.total || page >= 100) break;
-      page += 1;
+    const size = 1000;
+    for (let from = 0; ; from += size) {
+      const { data, error } = await db.from(table).select('*')
+        .gte('date', fromDate())
+        .order('created_at', { ascending: true })
+        .range(from, from + size - 1);
+      if (error) throw new Error(`조회 실패 (${error.message})`);
+      all.push(...data);
+      if (data.length < size) break;
     }
     return all;
   }
 
   async function loadBookings() {
-    state.bookings = await fetchAllRows(TABLE);
+    state.bookings = await fetchRows(TABLE);
   }
 
   async function loadDrivers() {
-    state.drivers = await fetchAllRows(DRIVER_TABLE);
+    state.drivers = await fetchRows(DRIVER_TABLE);
   }
 
+  /** 좌석 중복 / 1인 1좌석 위반(DB 고유 제약)이면 null 반환 */
   async function createBooking(payload) {
-    const res = await fetch(`tables/${TABLE}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    if (!res.ok) throw new Error(`예약 저장 실패 (${res.status})`);
-    return res.json();
+    const { data, error } = await db.from(TABLE).insert(payload).select().single();
+    if (error) {
+      if (error.code === '23505') return null;
+      throw new Error(`예약 저장 실패 (${error.message})`);
+    }
+    return data;
   }
 
   async function deleteBooking(id) {
-    const res = await fetch(`tables/${TABLE}/${encodeURIComponent(id)}`, { method: 'DELETE' });
-    if (!res.ok) throw new Error(`취소 실패 (${res.status})`);
+    const { error } = await db.from(TABLE).delete().eq('id', id);
+    if (error) throw new Error(`취소 실패 (${error.message})`);
   }
 
   async function createDriver(payload) {
-    const res = await fetch(`tables/${DRIVER_TABLE}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    if (!res.ok) throw new Error(`운전수 추첨 저장 실패 (${res.status})`);
-    return res.json();
+    const { data, error } = await db.from(DRIVER_TABLE).insert(payload).select().single();
+    if (error) throw new Error(`운전수 추첨 저장 실패 (${error.message})`);
+    return data;
   }
 
   async function deleteDriverRecord(id) {
-    const res = await fetch(`tables/${DRIVER_TABLE}/${encodeURIComponent(id)}`, { method: 'DELETE' });
-    // 다른 기기가 먼저 지운 경우(404)는 정상으로 본다
-    if (!res.ok && res.status !== 404) throw new Error(`운전수 기록 삭제 실패 (${res.status})`);
+    const { error } = await db.from(DRIVER_TABLE).delete().eq('id', id);
+    if (error) throw new Error(`운전수 기록 삭제 실패 (${error.message})`);
   }
 
   /* ---------- 렌더링 ---------- */
@@ -462,6 +464,11 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
       if (getMyTodayBooking(name)) { showToast('오늘은 이미 좌석을 예약하셨습니다. (1인 1좌석)'); renderAll(); return; }
 
       const created = await createBooking({ date: state.today, vehicle: vehicle.id, seat, name });
+      if (!created) {
+        await loadBookings();
+        showToast('다른 팀원이 먼저 예약했거나, 오늘 이미 예약이 있습니다.');
+        return;
+      }
 
       // 동시 예약 충돌 확인: 같은 좌석/같은 사람의 레코드 중 가장 먼저 생성된 것만 유효
       await loadBookings();
@@ -571,6 +578,7 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
       // 오늘을 고르면 다시 자동 추적 모드로 돌아감
       state.dateManual = state.date !== state.today;
       renderAll();
+      refresh(true);
     });
 
     el.refreshBtn.addEventListener('click', () => refresh(true));
