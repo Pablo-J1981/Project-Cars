@@ -8,6 +8,9 @@
  *   (추첨된 운전수가 취소하면 기록을 정리하고, 다시 정원이 차거나 시작 시각이 되면 재추첨)
  * - 주의: 이름 기반 식별이므로 보안 인증이 아닌 편의 기능입니다.
  */
+const SUPABASE_URL = 'https://YOUR-PROJECT-ID.supabase.co';
+const SUPABASE_ANON_KEY = 'YOUR-ANON-PUBLIC-KEY';
+
 (function () {
   'use strict';
 
