@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>프로젝트 차량 배차표</title>
   <meta name="description" content="프로젝트 팀원들이 퇴근 시간에 맞춰 차량 좌석을 예약하는 일일 배차표">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dispatch-style.css">
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
       <div>
         <h1>프로젝트 차량 배차표</h1>
-        <p class="sub">매일 06:30 오픈 · 퇴근 시간까지 좌석 예약</p>
+        <p class="sub">매일 06:30 오픈 · 차량 정원이 차면 배차마감</p>
       </div>
       <div class="clock-box" aria-live="polite">
         <span class="clock-label">현재 시각 (KST)</span>
@@ -54,13 +54,18 @@
     <section id="rules" class="panel rules" aria-labelledby="rules-title">
       <h2 id="rules-title" class="section-title">예약 안내</h2>
       <ul>
-        <li>예약은 <strong>당일 06:30</strong>부터 가능하며, 각 차량의 퇴근 시간대 종료 시각까지 예약할 수 있습니다.</li>
-        <li>퇴근 시간대: <strong>#3호차 17:30~18:00</strong> · <strong>#7호차 18:00~18:30</strong> · <strong>#4호차 18:30~19:00</strong></li>
-        <li>각 차량의 <strong>운전수</strong>는 해당 차량 슬롯을 가장 먼저 예약한 분이며 <span aria-hidden="true">🚗</span> 표시로 구분됩니다.</li>
-        <li>모닝은 <strong>선착순 · 자유퇴근</strong>이며 정원은 2명입니다.</li>
-        <li>카니발은 각 차량 정원 6명입니다. 빈 좌석의 <em>예약하기</em>를 누르면 해당 좌석이 배정됩니다.</li>
-        <li>1인 1좌석(하루 1회)만 예약할 수 있습니다. 본인 예약은 본인 이름을 입력한 뒤 <em>취소</em>할 수 있습니다.</li>
-        <li>이 페이지는 30초마다 자동으로 새로고침됩니다.</li>
+        <li>예약은 <strong>당일 06:30</strong>부터 <strong>당일 배차표</strong>에서만 가능합니다. 예약 시간에는 제한이 없고, 차량 정원이 다 차면 <strong>배차마감</strong>으로 표시됩니다.</li>
+        <li>퇴근 시간대(<strong>#3호차 17:30~18:00</strong> · <strong>#7호차 18:00~18:30</strong> · <strong>#4호차 18:30~19:00</strong>)는 안내용 표시이며 예약 마감 기준이 아닙니다.</li>
+        <li>카니발 각 차량의 <strong>운전수</strong>는 퇴근 시간대 <strong>시작 시각</strong>(또는 그 전에 <strong>정원이 다 차면 즉시</strong>) 예약된 인원 중 <strong>무작위로 1명</strong>을 추첨해 정해지며 <span aria-hidden="true">🚗</span> 표시로 구분됩니다. <strong>12월 9일 배차부터</strong> 적용됩니다.</li>
+        <li>퇴근 시간대 <strong>시작 전</strong>에는 운전수가 먼저 추첨되었더라도 예약을 <strong>취소할 수 있습니다.</strong> 추첨된 운전수가 취소하면 운전수는 비워지고, 다시 정원이 차거나 시작 시각이 되면 새로 추첨합니다.</li>
+        <li>퇴근 시간대 <strong>시작 시각부터</strong> 운전수가 확정되며, 해당 차량의 예약은 <strong>취소할 수 없습니다.</strong> 빈 좌석에 예약하는 것은 가능하며 확정된 운전수는 바뀌지 않습니다.</li>
+        <li>모닝은 <strong>선착순 · 자유퇴근</strong>이며 정원은 2명입니다. 운전수 추첨 대상이 아닙니다.</li>
+        <li>카니발은 차량별 정원 6명입니다. 빈 좌석의 <em>예약하기</em> 버튼을 누르면 해당 좌석이 배정되며, 예약하려면 먼저 <strong>내 이름</strong>을 입력해야 합니다.</li>
+        <li>1인 1좌석(하루 1회)만 예약할 수 있습니다.</li>
+        <li><em>취소</em>는 06:30 이후 당일 배차표에서 본인 이름과 같은 예약에만 버튼이 보입니다. 카니발은 퇴근 시간대 시작 전까지, 모닝은 언제든 취소할 수 있습니다.</li>
+        <li>본인 확인은 <strong>이름 입력</strong> 기준이며 로그인 인증이 아닙니다. 본인 이름으로만 사용해 주세요.</li>
+        <li>과거 날짜와 예정 날짜는 열람만 가능합니다.</li>
+        <li>이 페이지는 약 3초마다 자동으로 갱신되며, 변경된 예약만 바로 반영됩니다.</li>
       </ul>
     </section>
   </main>
@@ -73,6 +78,6 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="js/app.js"></script>
+  <script src="js/dispatch-app.js"></script>
 </body>
 </html>
