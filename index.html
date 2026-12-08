@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>프로젝트 차량 배차표</title>
+  <meta name="description" content="프로젝트 팀원들이 퇴근 시간에 맞춰 차량 좌석을 예약하는 일일 배차표">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div>
+        <h1>프로젝트 차량 배차표</h1>
+        <p class="sub">매일 06:30 오픈 · 퇴근 시간까지 좌석 예약</p>
+      </div>
+      <div class="clock-box" aria-live="polite">
+        <span class="clock-label">현재 시각 (KST)</span>
+        <strong id="clock">--:--:--</strong>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="controls" class="panel" aria-labelledby="controls-title">
+      <h2 id="controls-title" class="sr-only">예약 설정</h2>
+      <div class="control-grid">
+        <label class="field">
+          <span>내 이름</span>
+          <input id="myName" type="text" maxlength="20" placeholder="예: 홍길동" autocomplete="name">
+        </label>
+        <label class="field">
+          <span>배차 날짜</span>
+          <input id="dateInput" type="date">
+        </label>
+        <div class="field actions">
+          <span class="sr-only">작업</span>
+          <button id="refreshBtn" type="button" class="btn ghost">새로고침</button>
+          <button id="copyBtn" type="button" class="btn">배차표 복사</button>
+        </div>
+      </div>
+      <div class="day-info">
+        <p id="dayLabel" class="day-label"></p>
+        <p id="dayStatus" class="day-status"></p>
+      </div>
+      <p id="loadNotice" class="notice" hidden></p>
+    </section>
+
+    <section id="vehicles" aria-labelledby="vehicles-title">
+      <h2 id="vehicles-title" class="section-title">차량별 좌석</h2>
+      <div id="vehicleGrid" class="vehicle-grid"></div>
+    </section>
+
+    <section id="rules" class="panel rules" aria-labelledby="rules-title">
+      <h2 id="rules-title" class="section-title">예약 안내</h2>
+      <ul>
+        <li>예약은 <strong>당일 06:30</strong>부터 가능하며, 각 차량의 퇴근 시간대 종료 시각까지 예약할 수 있습니다.</li>
+        <li>퇴근 시간대: <strong>#3호차 17:30~18:00</strong> · <strong>#7호차 18:00~18:30</strong> · <strong>#4호차 18:30~19:00</strong></li>
+        <li>각 차량의 <strong>운전수</strong>는 해당 차량 슬롯을 가장 먼저 예약한 분이며 <span aria-hidden="true">🚗</span> 표시로 구분됩니다.</li>
+        <li>모닝은 <strong>선착순 · 자유퇴근</strong>이며 정원은 2명입니다.</li>
+        <li>카니발은 각 차량 정원 6명입니다. 빈 좌석의 <em>예약하기</em>를 누르면 해당 좌석이 배정됩니다.</li>
+        <li>1인 1좌석(하루 1회)만 예약할 수 있습니다. 본인 예약은 본인 이름을 입력한 뒤 <em>취소</em>할 수 있습니다.</li>
+        <li>이 페이지는 30초마다 자동으로 새로고침됩니다.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>프로젝트 팀 전용 배차표 · 예약 정보는 팀원 모두에게 공유됩니다.</p>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
