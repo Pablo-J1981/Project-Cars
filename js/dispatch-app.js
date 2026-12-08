@@ -171,7 +171,7 @@
   /** 차량 카드 하단에 표시할 운전수 상태 문구 */
   function driverNote(vehicle, date, locked) {
     if (vehicle.type === 'morning') return '자유퇴근';
-    if (date < DRAW_START_DATE) return '운전수 추첨은 12월 9일부터 적용';
+    if (date < DRAW_START_DATE) return '운전수 추첨은 퇴근시간 시작시 랜덤 선정';
     const hasDriver = hasValidDriver(date, vehicle.id);
     if (hasDriver && locked) return '운전수 확정 · 예약 취소 불가';
     if (hasDriver) return `운전수 추첨됨 · ${vehicle.windowStart} 전까지 취소 가능`;
